@@ -1,0 +1,8 @@
+{
+  "source_rows": [
+    {"row_id": "North-2026-12-07", "store": "North", "sales": 120, "returns": 5},
+    {"row_id": "North-2026-12-08", "store": "North", "sales": 80, "returns": 4},
+    {"row_id": "South-2026-12-07", "store": "South", "sales": 100, "returns": 10}
+  ],
+  "reported": {"total_sales": 300, "total_returns": 19, "net_sales": 281, "previous_net": 250, "growth_pct": 12.4}
+}

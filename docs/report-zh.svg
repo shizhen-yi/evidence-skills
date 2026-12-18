@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 330" width="1100" height="330" role="img" aria-labelledby="title">
+<title id="title">门店周报 · 上期净额 200 → 250 · 本期增幅 40.5% → 12.4%</title>
+<rect width="1100" height="330" fill="#f8f4e9"/>
+<path d="M0 0H302V330H0Z" fill="#193b33"/>
+<g font-family="Arial, PingFang SC, sans-serif" font-size="31">
+<g fill="#fffaf0"><text x="33" y="76">本期净额</text>
+<text x="30" y="197" font-size="116" font-family="Georgia,serif">281</text>
+<text x="33" y="270" fill="#c8ddd4">已扣退货</text></g>
+<path d="M343 104H1056 M343 214H1056" stroke="#bcb5a5" stroke-width="2"/>
+<g fill="#574f47"><text x="348" y="76">门店周报</text><text x="652" y="76">上期净额</text><text x="895" y="76">本期增幅</text><text x="348" y="173">原稿</text><text x="348" y="284" fill="#183c32">明细复算</text></g>
+<g font-size="48" fill="#202522" font-weight="bold"><text x="675" y="176">200</text><text x="864" y="176">40.5%</text>
+<text x="675" y="289" fill="#183c32">250</text><text x="864" y="289" fill="#183c32">12.4%</text></g>
+<path d="M658 172L771 145 M847 174L1021 145 M854 303 Q948 294 1019 303" fill="none" stroke="#b4311a" stroke-linecap="round" stroke-width="7"/>
+</g></svg>

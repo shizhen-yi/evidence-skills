@@ -1,0 +1,65 @@
+"""Run each shipped example from an isolated copy. No installation required."""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+from shutil import copytree
+from tempfile import TemporaryDirectory
+
+SKILLS = Path(__file__).resolve().parents[1] / "skills"
+
+
+def run(name, command, sample, *args):
+    return subprocess.check_output(
+        [
+            sys.executable,
+            "-I",
+            str(Path(name, "scripts", command + ".py")),
+            str(Path(name, "examples", sample)),
+            *args,
+        ]
+    )
+
+
+def check(folder):
+    week = folder / "trace-weekly-report"
+    report = json.loads(run(week, "trace_report", "wrong-base.json"))
+    assert report["status"] == "review" and report["summary"]["net_sales"] == 281
+    assert report["baseline"] == 250 and report["computed_growth_pct"] == 12.4
+    assert report["discrepancies"][0]["reported"] == 200
+    assert report["discrepancies"][1]["reported"] == 40.5
+    print("Weekly report    Net 281  |  prior 200 -> 250  |  growth 40.5% -> 12.4%")
+
+    talk = folder / "interview-evidence"
+    records = json.loads(run(talk, "review", "demo.json"))
+    assert [r["status"] for r in records["claims"]] == [
+        "located",
+        "located",
+        "missing",
+        "hypothesis",
+    ]
+    assert [r["owner"] for r in records["claims"]][:2] == ["individual", "team"]
+    print("Interview        I made a triage sheet  |  team spotted duplicates sooner  |  no metric")
+
+    edit = folder / "edit-with-voice"
+    sample = "fictional-bilingual-draft.txt"
+    src = edit / "examples" / sample
+    original = src.read_bytes()
+    audit = json.loads(run(edit, "review_edit", sample))
+    assert [i["id"] for i in audit["items"] if "number-needs-source" in i["flags"]] == [2, 4]
+    approved = "大概少了 12.5% 的返工，样本我还没跑完。"
+    row = audit["items"][1]
+    row["replacement"] = approved
+    audit["items"][3]["replacement"] = "It cut rework by 20%."
+    path = folder / "review.json"
+    path.write_text(json.dumps(audit), encoding="utf-8")
+    out = run(edit, "review_edit", sample, "--review", str(path), "--accept", "2")
+    assert out == original.replace(row["original"].encode(), approved.encode())
+    assert src.read_bytes() == original
+    print("Draft            Applied #2 only  |  skipped #4  |  original unchanged")
+
+
+if __name__ == "__main__":
+    with TemporaryDirectory() as name:
+        check(copytree(SKILLS, Path(name, "skills")))

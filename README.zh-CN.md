@@ -1,0 +1,58 @@
+# Evidence Skills
+
+**周报写着增长 40.5%，本周净额也算对了。多出来的增长是哪来的？**
+
+[试三个样例 →](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/?lang=zh) · [English](README.md) · [本地运行](#运行三个样例)
+
+![本周净销售额 281，周报把上期写成了 200。两行明细加起来是 250，增幅应为 12.4%。](docs/report-zh.svg)
+
+三个可以分开使用的 Agent Skill。每个都带一份工作指引、一个本地 Python 脚本和一组虚构材料。脚本核对数字和原文，最后一句怎么写，由你判断。
+
+## 选一个用
+
+选一个 ZIP，解压到独立文件夹。可以单独运行脚本，也能[交给 Agent 使用](#交给-agent-使用)。
+
+**[周报溯源](skills/trace-weekly-report/SKILL.md)** · [下载 ZIP](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/trace-weekly-report.zip)<br>
+按两期明细重算。即使换过行号，只要同一期的原始流水编码重复，脚本就会列出可疑行，暂缓计算增幅。门店范围和统计周期仍需你确认。
+
+> 把这周的报告和两期明细对一下。哪几行数据会改变标题里的结论？
+
+**[面试复盘](skills/interview-evidence/SKILL.md)** · [下载 ZIP](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/interview-evidence.zip)<br>
+“我做了分诊表”和“团队更早发现了重复工单”是两件事。定位回答原句，分清个人行动、团队结果和下一步设想，标出缺证据的数字。
+
+> 帮我练这段回答。把我做的事和团队成果分开，再问我一个最值得补充的问题。
+
+**[改稿保真](skills/edit-with-voice/SKILL.md)** · [下载 ZIP](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/edit-with-voice.zip)<br>
+从“大概省了 12.5%，样本还没跑完”改到“节省了 12.5%”，数字没动，语气却变了。按句选取修改，撤回时从原稿重新生成。这里的百分比是虚构的，语气是否合适由作者判断。
+
+> 帮我把这段话写短一点。别把我没把握的事说死，改过的每一句都留下原话。
+
+## 运行三个样例
+
+准备 Git 和 Python 3.9 或更高版本，在新目录执行。
+
+```sh
+git clone https://github.com/shizhen-yi/evidence-skills.git
+cd evidence-skills
+python3 tools/replay.py
+python3 -m unittest discover -s tests
+```
+
+下载后，脚本只用 Python 标准库，可以断网运行，无需模型或密钥。回放命令会把三个 Skill 复制到临时目录，分别运行并核对结果。你会看到周报增幅从 40.5% 纠正到 12.4%，面试回答缺少量化证据，改稿只应用第 2 句并跳过第 4 句。
+
+想看完整的周报差异，可以在仓库根目录执行下面两行。
+
+```sh
+cd skills/trace-weekly-report
+python3 scripts/trace_report.py examples/wrong-base.json
+```
+
+[这份样例](skills/trace-weekly-report/examples/wrong-base.json)里，本周销售 300，退货 19，净额 281。上周两行净额分别是 130 和 120。脚本返回 `review`，同时列出上周的两个行号。如果只交给它一个上期总数，它只能按这个数验算，无法确认这个数本身。
+
+## 交给 Agent 使用
+
+从 [skills](skills) 复制你需要的完整文件夹，或把一个 ZIP 解压到新的同名目录。确保 `SKILL.md` 就在这个目录第一层。以 Codex 为例，路径可以是 `~/.codex/skills/trace-weekly-report/SKILL.md`。保留已有安装，新开会话后用 `$trace-weekly-report` 先试虚构样例。
+
+Agent 负责理解原文、追问和改写。使用私人材料前，请确认 Agent 的数据处理设置。脚本在本机运行，生成的复核记录可能包含原文，请妥善保存。
+
+[MIT 许可](LICENSE) · [下载包校验值](docs/SHA256SUMS.txt) · 使用 [Skillpack](https://github.com/shizhen-yi/skillpack) 打包。

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Interview Evidence"
+  short_description: "Trace interview claims to the original answers"
+  default_prompt: "Use $interview-evidence to separate my work from the team result and suggest one follow-up."

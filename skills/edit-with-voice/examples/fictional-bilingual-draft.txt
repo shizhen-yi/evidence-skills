@@ -1,0 +1,2 @@
+中文：我做这个小工具时，先把桌面清空，再写两行。它大约省了 12.5% 的返工，但我还没有把样本跑完。
+English: I made this tiny tool after clearing my desk and writing two lines. It cut rework by about 12.5%, but I have not finished the sample run.

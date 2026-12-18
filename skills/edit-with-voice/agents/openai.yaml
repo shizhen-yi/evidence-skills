@@ -1,0 +1,4 @@
+interface:
+  display_name: "Edit with Voice"
+  short_description: "Revise a draft without losing its voice or qualifiers"
+  default_prompt: "Use $edit-with-voice to review my draft and show changes I can undo."

@@ -1,0 +1,23 @@
+{
+  "role": "Fictional support-ops interview",
+  "items": [
+    {
+      "id": "q1",
+      "question": "Tell me about a process you improved.",
+      "answer": "I introduced a small triage sheet and the team found duplicate tickets sooner.",
+      "evidence": [
+        {"text": "I introduced a small triage sheet", "kind": "own-work"},
+        {"text": "the team found duplicate tickets sooner", "kind": "team-result"},
+        {"text": "", "kind": "metric"}
+      ]
+    },
+    {
+      "id": "q2",
+      "question": "What would you change next?",
+      "answer": "I would test the handoff with two new queues before claiming a broader result.",
+      "evidence": [
+        {"text": "test the handoff with two new queues", "kind": "context"}
+      ]
+    }
+  ]
+}

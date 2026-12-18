@@ -1,0 +1,4 @@
+interface:
+  display_name: "Trace Weekly Report"
+  short_description: "Recompute weekly totals and check their baselines"
+  default_prompt: "Use $trace-weekly-report to check this report against both periods of source rows."

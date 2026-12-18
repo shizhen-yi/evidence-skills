@@ -1,0 +1,64 @@
+# Evidence Skills
+
+**The weekly report says net sales grew 40.5%. The total is right. Where did the extra growth come from?**
+
+[Try three examples →](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/) · [中文说明](README.zh-CN.md) · [Run locally](#run-the-examples)
+
+![Net sales were 281. The draft used 200 for the prior week. The two rows add up to 250, so growth is 12.4%.](docs/report-en.svg)
+
+Three independent Agent Skills for reviewing work before you send it. Each pairs short instructions with a local Python helper and a fictional example. You decide whether the evidence supports the wording.
+
+## Choose one
+
+Unzip a single download into its own folder, or [use it with an agent](#use-a-skill-with-an-agent).
+
+**[Trace a weekly report](skills/trace-weekly-report/SKILL.md)** · [Download ZIP](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/trace-weekly-report.zip)<br>
+Recalculate totals from both periods. If the same transaction ID appears twice in one period, the helper lists the affected rows and withholds the rate. Check that the stores and dates are comparable.
+
+> Check this week's draft against both exports. Show me the rows that would change the headline.
+
+**[Review an interview](skills/interview-evidence/SKILL.md)** · [Download ZIP](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/interview-evidence.zip)<br>
+“I made a triage sheet” and “the team found duplicates sooner” are separate claims. Locate the exact excerpts, keep plans in the future and ask for the missing measure.
+
+> Help me rehearse this answer. Separate my work from the team's result and ask one follow-up.
+
+**[Edit with voice](skills/edit-with-voice/SKILL.md)** · [Download ZIP](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/edit-with-voice.zip)<br>
+“About 12.5% so far” can become “12.5%” without changing a digit. Select edits by sentence ID and rebuild from the unchanged original. The percentage is fictional. Check the qualifier yourself.
+
+> Tighten this draft. Keep my uncertainty and give me the original for each sentence you change.
+
+## Run the examples
+
+With Python 3.9+ and Git, run these commands in a new working directory.
+
+```sh
+git clone https://github.com/shizhen-yi/evidence-skills.git
+cd evidence-skills
+python3 tools/replay.py
+python3 -m unittest discover -s tests
+```
+
+After download, the helpers run offline with the standard library. They need no API key or model. Replay copies the three Skills into a temporary directory, runs their scripts and checks the results.
+
+```text
+Weekly report    Net 281  |  prior 200 -> 250  |  growth 40.5% -> 12.4%
+Interview        I made a triage sheet  |  team spotted duplicates sooner  |  no metric
+Draft            Applied #2 only  |  skipped #4  |  original unchanged
+```
+
+To inspect the weekly report, run this from the repository root.
+
+```sh
+cd skills/trace-weekly-report
+python3 scripts/trace_report.py examples/wrong-base.json
+```
+
+The [input](skills/trace-weekly-report/examples/wrong-base.json) subtracts returns of 19 from sales of 300. The prior rows net 130 and 120. The checker reports `review` and names both rows. With only a claimed baseline it can check arithmetic, but cannot confirm the baseline itself.
+
+## Use a Skill with an agent
+
+Copy one complete folder from [skills](skills) into your agent's Skill directory, or unpack one ZIP into a new folder named after the Skill. Keep `SKILL.md` at the top of that folder. For Codex, an example path is `~/.codex/skills/trace-weekly-report/SKILL.md`. Keep existing installations separate. Start a new session and try `$trace-weekly-report` with the fictional JSON first.
+
+The agent interprets the source and writes the response. Review the instructions and your agent’s data settings before using private material. The helpers read only the inputs you supply. Review logs can contain the full original text.
+
+[MIT license](LICENSE) · [ZIP checksums](docs/SHA256SUMS.txt) · Packages built with [Skillpack](https://github.com/shizhen-yi/skillpack).
