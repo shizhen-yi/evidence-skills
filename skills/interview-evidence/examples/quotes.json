@@ -1,0 +1,33 @@
+{
+  "checks": [
+    {
+      "id": "Q1",
+      "speaker": "Ari",
+      "quote": "I made the checklist."
+    },
+    {
+      "id": "Q2",
+      "speaker": "Ari",
+      "quote": "We did ship the patch."
+    },
+    {
+      "id": "Q3",
+      "speaker": "Lee",
+      "quote": "I made the checklist."
+    },
+    {
+      "id": "Q4",
+      "quote": "We tried it on Friday."
+    },
+    {
+      "id": "Q5",
+      "speaker": "Ari",
+      "quote": "ship the patch"
+    },
+    {
+      "id": "Q6",
+      "speaker": "Lee",
+      "quote": "We might ship the patch next week."
+    }
+  ]
+}

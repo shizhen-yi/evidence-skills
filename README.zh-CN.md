@@ -27,6 +27,16 @@
 
 > 帮我把这段话写短一点。别把我没把握的事说死，改过的每一句都留下原话。
 
+### “ship the patch” 能证明补丁发了吗？
+
+[先看访谈原文](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/?lang=zh#quote)。解压面试复盘 ZIP，在含 `SKILL.md` 的目录用 Python 3.9+ 运行。
+
+```sh
+python3 scripts/locate.py examples/turns.json examples/quotes.json
+```
+
+六条引语里三条能唯一定位。退出码 1 提醒你还有三条没有定位到唯一出处。Q5 虽然在 T04 里，整句却是 “We did **not** ship the patch.”。Q6 说的是可能的计划。拿到位置后，请回读原话再引用。[输入格式与逐条判断](skills/interview-evidence/SKILL.md#check-the-transcript-separately)
+
 ### 试一条可能改过头的建议
 
 [先在线对照原句](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/?lang=zh#edit)。要在本地检查，解压上面的改稿 ZIP，在含 `SKILL.md` 的目录运行下面最后一行。也可以准备好 Node.js、Git 和 Python 3.9+，在新建的空项目中执行三行。

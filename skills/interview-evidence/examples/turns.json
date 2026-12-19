@@ -1,0 +1,29 @@
+{
+  "turns": [
+    {
+      "id": "T01",
+      "speaker": "Ari",
+      "text": "I made the checklist."
+    },
+    {
+      "id": "T02",
+      "speaker": "Lee",
+      "text": "We tried it on Friday."
+    },
+    {
+      "id": "T03",
+      "speaker": "Ari",
+      "text": "We tried it on Friday."
+    },
+    {
+      "id": "T04",
+      "speaker": "Ari",
+      "text": "We did not ship the patch."
+    },
+    {
+      "id": "T05",
+      "speaker": "Lee",
+      "text": "We might ship the patch next week."
+    }
+  ]
+}

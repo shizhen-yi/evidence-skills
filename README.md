@@ -27,6 +27,16 @@ Recalculate totals from both periods. If the same transaction ID appears twice i
 
 > Tighten this draft. Keep my uncertainty and give me the original for each sentence you change.
 
+### Did the patch ship?
+
+[Read the interview turn](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/#quote). In the unzipped interview Skill folder, run this with Python 3.9+.
+
+```sh
+python3 scripts/locate.py examples/turns.json examples/quotes.json
+```
+
+Expect 3 of 6 quotes located and exit 1 for the unresolved three. Q5 finds “ship the patch” inside T04. Read the full turn before citing it. “We did **not** ship the patch.” Q6 is a plan. [Inspect each result and try your own files](skills/interview-evidence/SKILL.md#check-the-transcript-separately).
+
 ### Try an edit that goes too far
 
 [Read the two versions online](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/#edit). With Python 3.9+, run just the last line in the unzipped Skill folder. For a Codex project install, start in an empty project with Node.js, Git and Python 3.9+.
