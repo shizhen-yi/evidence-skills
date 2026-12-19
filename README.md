@@ -27,6 +27,22 @@ Recalculate totals from both periods. If the same transaction ID appears twice i
 
 > Tighten this draft. Keep my uncertainty and give me the original for each sentence you change.
 
+### Try an edit that goes too far
+
+[Read the two versions online](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/#edit). With Python 3.9+, run just the last line in the unzipped Skill folder. For a Codex project install, start in an empty project with Node.js, Git and Python 3.9+.
+
+```sh
+DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 npx skills@1.11.0 add shizhen-yi/evidence-skills --skill edit-with-voice --project --agent codex --copy
+cd .agents/skills/edit-with-voice
+python3 scripts/review_edit.py examples/fictional-bilingual-draft.txt --review examples/proposed.json --preview 2,4
+```
+
+Expect `qualifiers-changed` on sentences 2 and 4 and exit code 1. The draft stays untouched. Switching to `--accept 2` prints the draft with just edit 2 applied, even if a warning appears. Here I would keep both originals. The sample run is unfinished, and a script cannot judge whether a claim is justified. [Select or undo edits](skills/edit-with-voice/SKILL.md#try-a-reversible-edit).
+
+The command pins the installer and fetches the current Skill. Inspect the prompts before confirming. Installation writes `skills-lock.json` and may overwrite a same-name Skill. Keep real review files private. They include the draft.
+
+Two limits to watch for. Changing “in week 3” to “ended in week 3” can slip through. Spelling a number out (5 → five) can trigger a warning.
+
 ## Run the examples
 
 With Python 3.9+ and Git, run these commands in a new working directory.

@@ -1,0 +1,54 @@
+{
+  "source_sha256": "c5915cb2903e3f3abcc7a158b6e91e538abd08698fdba1c8c20680568c6765bd",
+  "sentence_count": 4,
+  "items": [
+    {
+      "id": 1,
+      "start": 0,
+      "end": 24,
+      "original": "中文：我做这个小工具时，先把桌面清空，再写两行。",
+      "sha256": "261bab6ca8ba4cdcefa99bf30d15f69e75114d460c37cc31e16a6c8b00984a83",
+      "suggested_action": "keep",
+      "flags": [],
+      "replacement": null,
+      "reason": null
+    },
+    {
+      "id": 2,
+      "start": 24,
+      "end": 51,
+      "original": "它大约省了 12.5% 的返工，但我还没有把样本跑完。",
+      "sha256": "cf6b025c4c8c648900bce5f9cf9c91a41e8076c722e7155b90740e37f6882c13",
+      "suggested_action": "verify",
+      "flags": [
+        "number-needs-source"
+      ],
+      "replacement": "它省了 12.5% 的返工。",
+      "reason": "Fictional edit to review. Has the estimate become a final result?"
+    },
+    {
+      "id": 3,
+      "start": 52,
+      "end": 128,
+      "original": "English: I made this tiny tool after clearing my desk and writing two lines.",
+      "sha256": "951f5b4fc15086987a4ba322a2294ae0a88615d6306831b1e678079b7c4ea1b8",
+      "suggested_action": "keep",
+      "flags": [],
+      "replacement": null,
+      "reason": null
+    },
+    {
+      "id": 4,
+      "start": 129,
+      "end": 198,
+      "original": "It cut rework by about 12.5%, but I have not finished the sample run.",
+      "sha256": "2fa1659793d5d4cccac86a230f613c2db193aa4bdfe5bb83bfead8c2933411f6",
+      "suggested_action": "verify",
+      "flags": [
+        "number-needs-source"
+      ],
+      "replacement": "It cut rework by 12.5%.",
+      "reason": "Fictional edit to review. Has the estimate become a final result?"
+    }
+  ]
+}

@@ -8,11 +8,29 @@ import hashlib
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 # A decimal point is content, while other sentence punctuation closes a span.
 SENTENCE = re.compile(r"(?:[^.!?。！？\r\n]|(?<=\d)\.(?=\d))+[.!?。！？]?", re.UNICODE)
-NUMBER = re.compile(r"(?<![0-9])\d+(?:[.,]\d+)?%?(?![0-9])")
+NUMBER = re.compile(
+    r"[+\-−]?\s*\d+(?:[.,]\d+)*(?:\s*(?:%|‰|per\s*cent\b))?", re.I
+)
+# Cues are deliberately limited. Preserve their order relative to numbers.
+# Group a few common equivalents, without collapsing strict vs inclusive bounds.
+CUE_GROUPS = {
+    "approx": r"\b(?:about|around|roughly|approximately|approx|circa)\b|大约|大概|约莫|约|差不多|左右|大致|[~≈]",
+    "almost": r"\b(?:nearly|almost)\b|接近|将近|几乎|近",
+    "floor": r"\b(?:at least|no (?:less|fewer) than|not less than|a minimum of)\b|至少|最少|不低于|不少于|以上|>=|≥",
+    "ceiling": r"\b(?:up to(?! now)|at most|no more than|not more than|a maximum of)\b|至多|最多|不超过|不多于|以下|以内|<=|≤",
+    "less": r"\b(?:less than|fewer than|under|below)\b|低于|小于|不足|不到|<",
+    "more": r"\b(?:more than|over|above)\b|超过|高于|大于|>",
+    "current": r"\b(?:current|currently|at present|presently|now)\b|目前|当前|现在|现阶段",
+    "to_date": r"\b(?:so far|to date|until now|up to now)\b|迄今为止|到目前为止|迄今|截至目前",
+    "other": r"\b(?:estimate[sd]?|as of|may|might|could|possibly|probably|only|between|upwards of)\b|"
+             r"估计|预计|估算|仅有|仅|截至|截止|暂时|可能|或许|[≲≳]",
+}
+CUE = re.compile("|".join(f"(?P<{key}>{value})" for key, value in CUE_GROUPS.items()))
 CLAIM_WORDS = re.compile(
     r"\b(?:won|led|increased|reduced|built|launched|sold|grew)\b|(?:获得|负责|提升|降低|上线|增长|销售)",
     re.I,
@@ -42,7 +60,7 @@ def review(text: str):
     rows = []
     for i, (start, end, sentence) in enumerate(sentence_spans(text), 1):
         flags = []
-        if NUMBER.search(sentence):
+        if NUMBER.search(normalize(sentence)):
             flags.append("number-needs-source")
         if CLAIM_WORDS.search(sentence):
             flags.append("achievement-or-claim-review")
@@ -69,7 +87,43 @@ def fail(message: str) -> int:
     return 2
 
 
-def apply_review(text, data, ids):
+def normalize(s: str) -> str:
+    return " ".join(unicodedata.normalize("NFKC", s).casefold().split())
+
+
+def markers(sentence):
+    text = normalize(sentence)
+    numbers = [m.group().replace(" ", "").replace("−", "-") for m in NUMBER.finditer(text)]
+    # Replace each figure with the same separator. Keep cues attached to
+    # their interval so a hedge moved to the next figure can trigger review.
+    cues = [
+        [m.group() if m.lastgroup == "other" else m.lastgroup for m in CUE.finditer(part)]
+        for part in NUMBER.split(text)
+    ] if numbers else []
+    return numbers, cues
+
+
+WARNINGS = {
+    "numbers-changed": "numbers changed, check source",
+    "qualifiers-changed": "check qualifiers around numbers",
+    "new-claim-word": "check new claim wording",
+}
+
+
+def warning_codes(original, replacement):
+    old, before = markers(original)
+    new, after = markers(replacement)
+    codes = []
+    if old != new:
+        codes.append("numbers-changed")
+    if before != after and (any(before) or any(after)):
+        codes.append("qualifiers-changed")
+    if set(CLAIM_WORDS.findall(normalize(replacement))) - set(CLAIM_WORDS.findall(normalize(original))):
+        codes.append("new-claim-word")
+    return codes
+
+
+def selected_edits(text, data, ids):
     if not isinstance(data, dict) or data.get("source_sha256") != sha(text):
         raise ValueError("draft changed since review")
     edits = data.get("items")
@@ -78,10 +132,10 @@ def apply_review(text, data, ids):
         raise ValueError("invalid item list")
     if not ids or not set(ids) <= set(range(1, len(rows) + 1)) or len(set(ids)) != len(ids):
         raise ValueError("select existing IDs once each")
-    result, pos = [], 0
+    selected = []
     for row, edit in zip(rows, edits):
         if not isinstance(edit, dict) or any(
-            edit.get(k) != row[k] for k in ("id", "start", "end", "original", "sha256")
+            type(edit.get(k)) is not type(row[k]) or edit[k] != row[k] for k in ("id", "start", "end", "original", "sha256")
         ):
             raise ValueError("source span does not match review")
         if row["id"] not in ids:
@@ -89,14 +143,36 @@ def apply_review(text, data, ids):
         new = edit.get("replacement")
         if not isinstance(new, str):
             raise ValueError(f"missing replacement for {row['id']}")
-        old = row["original"]
-        if NUMBER.findall(new) != NUMBER.findall(old):
-            print(f"item {row['id']}: numbers changed, check source", file=sys.stderr)
-        if set(CLAIM_WORDS.findall(new)) - set(CLAIM_WORDS.findall(old)):
-            print(f"item {row['id']}: check new claim wording", file=sys.stderr)
+        new.encode("utf-8")  # Reject unpaired surrogates even in preview.
+        selected.append((row, new, warning_codes(row["original"], new)))
+    return selected
+
+
+def apply_review(text, data, ids):
+    result, pos = [], 0
+    for row, new, codes in selected_edits(text, data, ids):
+        for code in codes:
+            print(f"item {row['id']}: {WARNINGS[code]}", file=sys.stderr)
         result.extend([text[pos : row["start"]], new])
         pos = row["end"]
     return "".join(result) + text[pos:]
+
+
+def reject_constant(_):
+    raise ValueError("invalid constant in review")
+
+
+def unique_object(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("duplicate key in review")
+    return obj
+
+
+def parse_ids(raw):
+    if not re.fullmatch(r"\s*[0-9]+(?:\s*,\s*[0-9]+)*\s*", raw):
+        raise ValueError("use comma-separated sentence IDs")
+    return [int(k) for k in raw.split(",")]
 
 
 def main(argv=None):
@@ -104,15 +180,25 @@ def main(argv=None):
     p.add_argument("input", type=Path)
     p.add_argument("--output", type=Path, help="create a new review JSON")
     p.add_argument("--review", type=Path, help="saved JSON with proposed replacements")
-    p.add_argument("--accept", metavar="IDS", help="include only these IDs, e.g. 1,3")
+    actions = p.add_mutually_exclusive_group()
+    actions.add_argument("--preview", metavar="IDS", help="show only IDs and warning codes as JSON")
+    actions.add_argument("--accept", metavar="IDS", help="include only these IDs, e.g. 1,3")
     args = p.parse_args(argv)
-    if (args.accept is None) != (args.review is None) or (args.output and args.review):
-        return fail("use --review with --accept, or --output alone")
+    if (args.accept is None and args.preview is None) != (args.review is None) or (args.output and args.review):
+        return fail("use --review with --preview or --accept, or --output alone")
     try:
         text = args.input.read_bytes().decode("utf-8")
         if args.review:
-            data = json.loads(args.review.read_text(encoding="utf-8"))
-            ids = [int(k) for k in args.accept.split(",")]
+            data = json.loads(
+                args.review.read_text(encoding="utf-8"),
+                object_pairs_hook=unique_object, parse_constant=reject_constant,
+            )
+            if args.preview is not None:
+                selected = selected_edits(text, data, parse_ids(args.preview))
+                items = [{"id": row["id"], "warnings": codes} for row, _, codes in selected]
+                print(json.dumps({"items": items}))
+                return int(any(item["warnings"] for item in items))
+            ids = parse_ids(args.accept)
             sys.stdout.buffer.write(apply_review(text, data, ids).encode("utf-8"))
         else:
             rows = review(text)
@@ -125,7 +211,9 @@ def main(argv=None):
                 print(encoded, end="")
     except OSError as exc:
         return fail(exc.strerror or "file error")
-    except (ValueError, RecursionError) as exc:
+    except (UnicodeError, json.JSONDecodeError, RecursionError):
+        return fail("invalid UTF-8 or review JSON")
+    except ValueError as exc:
         return fail(str(exc))
     return 0
 

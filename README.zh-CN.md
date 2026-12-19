@@ -27,6 +27,22 @@
 
 > 帮我把这段话写短一点。别把我没把握的事说死，改过的每一句都留下原话。
 
+### 试一条可能改过头的建议
+
+[先在线对照原句](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/?lang=zh#edit)。要在本地检查，解压上面的改稿 ZIP，在含 `SKILL.md` 的目录运行下面最后一行。也可以准备好 Node.js、Git 和 Python 3.9+，在新建的空项目中执行三行。
+
+```sh
+DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 npx skills@1.11.0 add shizhen-yi/evidence-skills --skill edit-with-voice --project --agent codex --copy
+cd .agents/skills/edit-with-voice
+python3 scripts/review_edit.py examples/fictional-bilingual-draft.txt --review examples/proposed.json --preview 2,4
+```
+
+第 2 句和第 4 句都显示 `qualifiers-changed`。退出码 1 提醒你看一眼，原稿保持不动。换成 `--accept 2` 只会将第 2 句的修改写进标准输出，警告不会阻止应用。这里两句都建议保留原文。没有警告也需要自己核实语义。[查看选择和撤回步骤](skills/edit-with-voice/SKILL.md#try-a-reversible-edit)
+
+前两行使用指定版本的安装工具，下载的是仓库当前版本。安装会写入 `skills-lock.json`，并可能覆盖同名 Skill。审阅安装内容后再确认。真实审稿单含原文，请妥善保存。
+
+局限也很具体。如果把“试点已到第 3 周”改成“试点在第 3 周结束”，预检可能漏掉。把数字拼出来（5 → five）也可能触发提醒。
+
 ## 运行三个样例
 
 准备 Git 和 Python 3.9 或更高版本，在新目录执行。
