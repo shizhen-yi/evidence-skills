@@ -1,8 +1,12 @@
 """Reconcile a weekly report with current and previous rows. Standard library only."""
 
 import json
+import re
 import sys
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+
+
+CURRENCY_RE = re.compile(r"[A-Za-z]{3}")
 
 
 def number(value, field):
@@ -21,6 +25,57 @@ def identifier(value, path):
     if isinstance(value, bool) or not isinstance(value, (str, int)) or not str(value).strip():
         raise ValueError(f"{path} must be a nonempty string or integer")
     return str(value).strip()
+
+
+def currency_code(value):
+    if isinstance(value, str) and CURRENCY_RE.fullmatch(value):
+        return value.upper()
+    return None
+
+
+def currency_review(document, ids, prior_ids):
+    """Check optional labels after period() has validated row objects and IDs."""
+    reported = document["reported"]
+    periods = (
+        ("row_ids", document["source_rows"], ids),
+        ("previous_row_ids", document.get("previous_rows", []), prior_ids),
+    )
+    if "currency" not in reported and not any(
+        "currency" in row for _, rows, _ in periods for row in rows
+    ):
+        return []
+
+    issues = []
+    period_codes = []
+    for field, rows, row_ids in periods:
+        missing, invalid, codes = [], [], set()
+        for rid, row in zip(row_ids, rows):
+            if "currency" not in row:
+                missing.append(rid)
+                continue
+            code = currency_code(row["currency"])
+            if code is None:
+                invalid.append(rid)
+            else:
+                codes.add(code)
+        for kind, affected in (("currency_missing", missing), ("currency_invalid", invalid)):
+            if affected:
+                issues.append(dict(metric="currency", kind=kind, **{field: affected}))
+        if len(codes) > 1:
+            issues.append(dict(metric="currency", kind="currency_mixed", **{field: row_ids}))
+        elif codes and not missing and not invalid:
+            period_codes.append(next(iter(codes)))
+
+    evidence = dict(metric="currency", row_ids=ids, previous_row_ids=prior_ids)
+    if len(set(period_codes)) > 1:
+        issues.append(dict(kind="currency_cross_period", **evidence))
+    if "currency" in reported:
+        label = currency_code(reported["currency"])
+        if label is None:
+            issues.append(dict(kind="currency_invalid", **evidence))
+        elif any(label != code for code in period_codes):
+            issues.append(dict(kind="currency_mismatch", **evidence))
+    return issues
 
 
 def period(rows, key, issues, missing):
@@ -72,6 +127,19 @@ def trace(document):
     reported = document["reported"]
     issues, missing, limits = [], [], []
     totals, ids = period(document.get("source_rows"), "source_rows", issues, missing)
+    prior_issues, prior_missing = [], []
+    prior = None
+    prior_ids = []
+    if "previous_rows" in document:
+        prior, prior_ids = period(
+            document["previous_rows"], "previous_rows", prior_issues, prior_missing
+        )
+    currency_issues = currency_review(document, ids, prior_ids)
+    if currency_issues:
+        issues.extend(currency_issues)
+        limits.append("Check the currency labels on all rows before combining amounts. No conversion is performed.")
+        totals = prior = None
+
     for metric, key in (
         ("sales", "total_sales"),
         ("returns", "total_returns"),
@@ -96,9 +164,9 @@ def trace(document):
 
     base = number(reported.get("previous_net"), "reported.previous_net")
     growth = number(reported.get("growth_pct"), "reported.growth_pct")
-    prior_ids = []
     if "previous_rows" in document:
-        prior, prior_ids = period(document["previous_rows"], "previous_rows", issues, missing)
+        issues.extend(prior_issues)
+        missing.extend(prior_missing)
         if prior and base is not None and base != prior["net_sales"]:
             issues.append(
                 dict(
@@ -110,11 +178,13 @@ def trace(document):
                 )
             )
         base = prior["net_sales"] if prior else None
-    elif base is not None:
+    elif base is not None and not currency_issues:
         limits.append("No prior rows. Growth arithmetic uses the unverified reported baseline.")
 
     rate = None
-    if base is None and growth is not None:
+    if currency_issues:
+        base = None
+    elif base is None and growth is not None:
         issues.append(dict(metric="growth_pct", kind="missing_denominator", row_ids=prior_ids))
     elif base is not None and base <= 0:
         kind = "zero_denominator" if base == 0 else "negative_denominator"
@@ -139,7 +209,7 @@ def trace(document):
         "summary": {key: float(val) for key, val in totals.items()} if totals else None,
         "baseline": float(base) if base is not None else None,
         "baseline_source": "previous_rows"
-        if prior_ids
+        if prior_ids and not currency_issues
         else "reported"
         if base is not None
         else None,

@@ -42,6 +42,7 @@ After download, the helpers run offline with the standard library. They need no 
 
 ```text
 Weekly report    Net 281  |  prior 200 -> 250  |  growth 40.5% -> 12.4%
+Currency labels  L1 and L2 disagree  |  totals and growth withheld
 Interview        I made a triage sheet  |  team spotted duplicates sooner  |  no metric
 Draft            Applied #2 only  |  skipped #4  |  original unchanged
 ```
@@ -54,6 +55,18 @@ python3 scripts/trace_report.py examples/wrong-base.json
 ```
 
 The [input](skills/trace-weekly-report/examples/wrong-base.json) subtracts returns of 19 from sales of 300. The prior rows net 130 and 120. The checker reports `review` and names both rows. With only a claimed baseline it can check arithmetic, but cannot confirm the baseline itself.
+
+### Would you sign off on USD 100?
+
+[Try the second report](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/#total) or run the [two-row example](skills/trace-weekly-report/examples/mixed-currency.json) from the same Skill directory.
+
+```sh
+python3 scripts/trace_report.py examples/mixed-currency.json
+```
+
+L1 records USD 80. L2 records EUR 20. The draft adds them to USD 100 and claims 25% growth. Look for `review` and `currency_mixed`. Both row IDs appear. Totals, the baseline and growth stay blank until you reconcile the currencies.
+
+The helper compares labels without converting money. With no labels at all, it checks arithmetic only. [See the input rules](skills/trace-weekly-report/SKILL.md#prepare-the-rows).
 
 ## Use a Skill with an agent
 

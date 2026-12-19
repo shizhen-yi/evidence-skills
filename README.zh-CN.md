@@ -49,6 +49,18 @@ python3 scripts/trace_report.py examples/wrong-base.json
 
 [这份样例](skills/trace-weekly-report/examples/wrong-base.json)里，本周销售 300，退货 19，净额 281。上周两行净额分别是 130 和 120。脚本返回 `review`，同时列出上周的两个行号。如果只交给它一个上期总数，它只能按这个数验算，无法确认这个数本身。
 
+### 这份周报能写 100 美元吗？
+
+[在线试第二份周报](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/?lang=zh#total)，或在上一步的 Skill 目录里运行[两行样例](skills/trace-weekly-report/examples/mixed-currency.json)。
+
+```sh
+python3 scripts/trace_report.py examples/mixed-currency.json
+```
+
+L1 是 80 美元，L2 是 20 欧元。原稿直接相加，写成 100 美元，增长 25%。脚本返回 `review` 和 `currency_mixed`，列出两个行号。币种核清前，合计、上期基数和增幅都留空。
+
+脚本只比较标签，不做换汇。完全没提供币种标签时，仍只验算数字。详见[输入规则](skills/trace-weekly-report/SKILL.md#prepare-the-rows)。
+
 ## 交给 Agent 使用
 
 从 [skills](skills) 复制你需要的完整文件夹，或把一个 ZIP 解压到新的同名目录。确保 `SKILL.md` 就在这个目录第一层。以 Codex 为例，路径可以是 `~/.codex/skills/trace-weekly-report/SKILL.md`。保留已有安装，新开会话后用 `$trace-weekly-report` 先试虚构样例。

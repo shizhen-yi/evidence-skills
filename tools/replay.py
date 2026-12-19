@@ -31,6 +31,15 @@ def check(folder):
     assert report["discrepancies"][1]["reported"] == 40.5
     print("Weekly report    Net 281  |  prior 200 -> 250  |  growth 40.5% -> 12.4%")
 
+    mixed = json.loads(run(week, "trace_report", "mixed-currency.json"))
+    assert mixed["status"] == "review"
+    assert mixed["discrepancies"] == [
+        {"metric": "currency", "kind": "currency_mixed", "row_ids": ["L1", "L2"]}
+    ]
+    for key in ("summary", "baseline", "baseline_source", "computed_growth_pct"):
+        assert mixed[key] is None
+    print("Currency labels  L1 and L2 disagree  |  totals and growth withheld")
+
     talk = folder / "interview-evidence"
     records = json.loads(run(talk, "review", "demo.json"))
     assert [r["status"] for r in records["claims"]] == [

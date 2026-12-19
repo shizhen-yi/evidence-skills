@@ -1,0 +1,13 @@
+{
+  "source_rows": [
+    {"row_id": "L1", "sales": 80, "returns": 0, "currency": "USD"},
+    {"row_id": "L2", "sales": 20, "returns": 0, "currency": "EUR"}
+  ],
+  "previous_rows": [
+    {"row_id": "P1", "sales": 80, "returns": 0, "currency": "USD"}
+  ],
+  "reported": {
+    "total_sales": 100, "total_returns": 0, "net_sales": 100,
+    "currency": "USD", "previous_net": 80, "growth_pct": 25
+  }
+}
