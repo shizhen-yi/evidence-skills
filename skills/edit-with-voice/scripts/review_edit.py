@@ -11,10 +11,13 @@ import sys
 import unicodedata
 from pathlib import Path
 
-# A decimal point is content, while other sentence punctuation closes a span.
-SENTENCE = re.compile(r"(?:[^.!?。！？\r\n]|(?<=\d)\.(?=\d))+[.!?。！？]?", re.UNICODE)
+# Keep ".5" with its sign and sentence, including after Chinese text.
+# Preserve stops such as "Done.5 entries." and the offsets of the raw draft.
+POINT = r"(?<![A-Za-z_.])\.(?=\d)"
+SENTENCE = re.compile(rf"(?:[^.!?。！？\r\n]|{POINT})+[.!?。！？]?")
 NUMBER = re.compile(
-    r"[+\-−]?\s*\d+(?:[.,]\d+)*(?:\s*(?:%|‰|per\s*cent\b))?", re.I
+    rf"(?:[+\-−±]\s*)?(?:\d+(?:[.,]\d+)*|{POINT}\d+)(?:\s*(?:%|‰|per\s*cent\b))?",
+    re.I,
 )
 # Cues are deliberately limited. Preserve their order relative to numbers.
 # Group a few common equivalents, without collapsing strict vs inclusive bounds.
@@ -91,9 +94,16 @@ def normalize(s: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", s).casefold().split())
 
 
+def number_key(match):
+    # Compare ".05" and "0.05" alike without rounding or dropping the sign.
+    figure = match.group().replace(" ", "").replace("−", "-")
+    figure = re.sub(r"percent$", "%", figure)
+    return re.sub(r"^([+\-±]?)\.", r"\g<1>0.", figure)
+
+
 def markers(sentence):
     text = normalize(sentence)
-    numbers = [m.group().replace(" ", "").replace("−", "-") for m in NUMBER.finditer(text)]
+    numbers = [number_key(m) for m in NUMBER.finditer(text)]
     # Replace each figure with the same separator. Keep cues attached to
     # their interval so a hedge moved to the next figure can trigger review.
     cues = [
@@ -129,7 +139,7 @@ def selected_edits(text, data, ids):
     edits = data.get("items")
     rows = review(text)
     if not isinstance(edits, list) or len(rows) != len(edits):
-        raise ValueError("invalid item list")
+        raise ValueError("review items do not match draft, generate a fresh review")
     if not ids or not set(ids) <= set(range(1, len(rows) + 1)) or len(set(ids)) != len(ids):
         raise ValueError("select existing IDs once each")
     selected = []

@@ -67,6 +67,16 @@ def check(folder):
     print("Interview        ship in May  |  did vs may  |  check the full sentence")
 
     edit = folder / "edit-with-voice"
+    preview = subprocess.run(
+        [sys.executable, "-I", "scripts/review_edit.py", "examples/one-dot.txt",
+         "--review", "examples/one-dot.json", "--preview", "1,2"],
+        cwd=edit, capture_output=True,
+    )
+    assert preview.returncode == 1 and not preview.stderr
+    assert json.loads(preview.stdout)["items"] == [
+        {"id": i, "warnings": ["numbers-changed"]} for i in (1, 2)
+    ]
+    print("One dot          5% -> .5%  |  review both edits")
     sample = "fictional-bilingual-draft.txt"
     src = edit / "examples" / sample
     original = src.read_bytes()

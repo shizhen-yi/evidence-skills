@@ -47,6 +47,16 @@ python3 scripts/review.py examples/may.json
 
 Look at `en-2` and `zh-2`. The helper finds the words and flags a possible plan. Ask what shipped before giving credit. [How the cue works](skills/interview-evidence/SKILL.md#does-ship-in-may-describe-a-result)
 
+### One dot, a tenfold difference
+
+[Compare the fee in both drafts](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/#decimal). The original says `5%`. The proposed edit says `.5%`. On a fictional invoice of $1,000, that takes the fee from $50 to $5. Run the preview from the unzipped `edit-with-voice` folder.
+
+```sh
+python3 scripts/review_edit.py examples/one-dot.txt --review examples/one-dot.json --preview 1,2
+```
+
+Both lines return `numbers-changed` with exit code 1. A change from `.5%` to `0.5%` keeps the same value. The helper leaves the decision to you. If a saved review split a decimal, regenerate it from the original and recheck your sentence IDs.
+
 ### Try an edit that goes too far
 
 [Read the two versions online](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/#edit). With Python 3.9+, run just the last line in the unzipped Skill folder. For a Codex project install, start in an empty project with Node.js, Git and Python 3.9+.

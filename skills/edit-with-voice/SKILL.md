@@ -2,7 +2,7 @@
 name: edit-with-voice
 description: Review and revise a supplied draft while preserving the author's voice, marking unsupported details, and keeping a reversible change log. Use for self-written articles, notes, and application answers when faithful editing matters. 保留原文口吻、逐句改稿。
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Edit with voice
@@ -41,6 +41,20 @@ Both sentences return `qualifiers-changed`. Exit 1 means review the wording. Kee
 - Confirm the specific replacements with the author before applying. If the review changes, preview again. `--accept` prints warnings to stderr but still applies those edits. It does not require a preview or remember earlier approvals.
 
 **中文**　预检第 2 和第 4 句，都会提示 `qualifiers-changed`。短句删掉了“大约”，原稿还说样本没跑完。保留原句，或者先找作者确认。退出码 1 表示需要复核，0 也可能漏掉语义变化，2 表示输入或文件有问题。
+
+## Check the decimal point
+
+One dot turns `5%` into `.5%`. In this fictional edit the proposed fee is one tenth of the original. Compare both language versions from this directory.
+
+```sh
+python3 scripts/review_edit.py examples/one-dot.txt --review examples/one-dot.json --preview 1,2
+```
+
+Both IDs return `numbers-changed` and exit code 1. Check the source before accepting either change. The helper treats `.5%`, `0.5%` and `0.5 percent` alike. It preserves the distinction between `±`, `+` and `−`. Precision, grouping and range notation can still trigger a warning.
+
+**中文**　原稿写 5%，建议稿写 .5%，费率只剩原来的十分之一。两句都会触发数字变动提醒。脚本无法替你判断哪个数字属实。
+
+If a saved review split a decimal into two sentences, the old IDs no longer match. Create a new review from the unchanged draft and recheck each selection. Keep the previous file until you have reconciled your edits.
 
 ## Try a reversible edit
 

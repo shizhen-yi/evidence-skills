@@ -47,6 +47,16 @@ python3 scripts/review.py examples/may.json --lang zh
 
 看 `zh-2` 和 `en-2`。引文位置找到了，归属仍是 `unknown`。下一步该追问实际进度。[脚本怎样识别提示词](skills/interview-evidence/SKILL.md#does-ship-in-may-describe-a-result)
 
+### 多了一个点，服务费少了九成
+
+[对照两版费率](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/?lang=zh#decimal)。原稿是 `5%`，建议稿是 `.5%`。按虚构的 1,000 美元账单算，服务费从 50 美元变成了 5 美元。在解压后的 `edit-with-voice` 目录运行下面的命令。
+
+```sh
+python3 scripts/review_edit.py examples/one-dot.txt --review examples/one-dot.json --preview 1,2
+```
+
+两句都会提示 `numbers-changed`，退出码为 1。把 `.5%` 补写成 `0.5%` 则不会告警。是否采纳由你决定。旧审阅文件如果把小数拆成两句，请保留旧文件，从原稿重新生成审阅单并核对句子编号。
+
 ### 试一条可能改过头的建议
 
 [先在线对照原句](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/?lang=zh#edit)。要在本地检查，解压上面的改稿 ZIP，在含 `SKILL.md` 的目录运行下面最后一行。也可以准备好 Node.js、Git 和 Python 3.9+，在新建的空项目中执行三行。

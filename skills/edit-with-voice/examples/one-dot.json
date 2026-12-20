@@ -1,0 +1,32 @@
+{
+  "source_sha256": "1aa40bf7f495ffb3900d444b7ed26e5d64628cb24ea24c7c21d723bcf36187ab",
+  "sentence_count": 2,
+  "items": [
+    {
+      "id": 1,
+      "start": 0,
+      "end": 9,
+      "original": "服务费率为 5%。",
+      "sha256": "41b19e13ee1456a948368caa0541eb9376a285150d435b9f611843342b4ca3c9",
+      "suggested_action": "verify",
+      "flags": [
+        "number-needs-source"
+      ],
+      "replacement": "服务费率为 .5%。",
+      "reason": "练习用改稿。核对费率。"
+    },
+    {
+      "id": 2,
+      "start": 10,
+      "end": 33,
+      "original": "The service fee was 5%.",
+      "sha256": "901fb5a8a0499e1f00924d349c21f2d342f887253349bc55adad34e062bd3617",
+      "suggested_action": "verify",
+      "flags": [
+        "number-needs-source"
+      ],
+      "replacement": "The service fee was .5%.",
+      "reason": "Fictional edit. Check the rate against the source."
+    }
+  ]
+}
