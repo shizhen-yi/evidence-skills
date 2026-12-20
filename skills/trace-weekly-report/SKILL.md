@@ -2,7 +2,7 @@
 name: trace-weekly-report
 description: Reconcile a weekly store report with its row-level source data, exposing missing values, totals, percentage denominators, and the exact rows behind each discrepancy. Use with user-provided or fictional records, without connecting to a business system. 门店周报、净额和增幅复核。
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   short-description: Trace weekly-report numbers to source rows
 ---
 
@@ -14,8 +14,9 @@ Use this skill when a report needs an auditable bridge from summary numbers back
 
 1. Confirm the reporting period, metric, unit, and percentage denominator.
 2. Run `scripts/trace_report.py` against a small JSON document containing `source_rows` and `reported` values.
-3. Read `summary`, `missing`, and `discrepancies` together. A matching total can still hide a row-level mismatch.
-4. Report the row identifiers behind every discrepancy and mark the report for human review when inputs are incomplete.
+3. If the command exits 2, stop. Use the field path to check the source and rerun with a confirmed value. Never strip characters just to make the total match.
+4. Read `summary`, `missing`, and `discrepancies` together. A matching total can still hide a row-level mismatch.
+5. Report relevant row identifiers when available and mark the report for human review when inputs are incomplete.
 
 The helper is deterministic and uses only Python's standard library. It checks `sales` and `returns`, computes net sales as `sales - returns`, and compares the report's `total_sales`, `total_returns`, `net_sales`, and optional `growth_pct`. For percentages, provide `previous_rows` when possible. Those rows override a conflicting `reported.previous_net` claim and identify the evidence behind the correction. Without them, the output includes a `verification_limits` note. A zero or missing denominator never produces a guessed percentage.
 
@@ -31,7 +32,17 @@ Sales 300 less returns 19 leaves 281. The draft used 200 as its base. Prior net 
 
 **中文示例**　“这周净销售额 281，增长 40.5%。” 先查上期明细。若两期口径相同，可改为“净销售额从 250 增至 281，增长 12.4%”。保留上期两行编号供复查。
 
+## Check the input before trusting the total
+
+Run `python3 scripts/trace_report.py examples/damaged-amount.json`. The [second row](examples/damaged-amount.json) says `"1__2"`. Removing the underscores would make the draft total of 92 look correct. The checker instead identifies `source_rows[1].sales`, exits 2 and emits no summary. This also applies to returns, previous amounts and reported figures, including growth.
+
+金额里出现下划线时，回查原始单据。脚本会给出字段位置，以退出码 2 停止计算。样例里的 `source_rows[1].sales` 指第二行 L2 的销售额。
+
 ## Prepare the rows
+
+Use `total_sales`, `total_returns` and `net_sales` in `reported`. The shorter `sales` and `returns` also work. Optional fields are `previous_net`, `growth_pct` and `currency`. Since 1.2.0, any other key inside `reported` triggers `review` with `unrecognized_fields`. The checker counts these fields without copying the unknown names or values. Confirm the mapping before renaming any column. Keep extra metadata outside `reported`.
+
+`reported` 中遇到无法识别的字段，脚本返回 `review`。例如 `growthPercent` 不会自动映射到 `growth_pct`。请先核对列名和单位，再重跑。
 
 一旦任意明细或汇总提供 `currency`，本期与上期的每条明细都要提供一致的三位英文字母代号。`reported.currency` 可以省略。脚本不换汇，也不能发现所有明细都贴错了同一个标签。
 

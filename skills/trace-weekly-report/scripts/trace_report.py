@@ -12,6 +12,9 @@ CURRENCY_RE = re.compile(r"[A-Za-z]{3}")
 def number(value, field):
     if value is None or value == "":
         return None
+    # Decimal silently drops even consecutive underscores in strings.
+    if isinstance(value, str) and "_" in value:
+        raise ValueError(f"{field} contains an underscore. Check the original amount.")
     try:
         result = Decimal(str(value))
     except (InvalidOperation, ValueError):
@@ -140,11 +143,22 @@ def trace(document):
         limits.append("Check the currency labels on all rows before combining amounts. No conversion is performed.")
         totals = prior = None
 
-    for metric, key in (
+    amounts = (
         ("sales", "total_sales"),
         ("returns", "total_returns"),
         ("net_sales", "net_sales"),
-    ):
+    )
+    # An unrecognized claim (for example, a misspelled optional growth field)
+    # would otherwise be silently ignored even when status is "matched".
+    known = {key for pair in amounts for key in pair} | {"currency", "previous_net", "growth_pct"}
+    unknown = reported.keys() - known
+    if unknown:
+        issues.append(dict(metric="reported", kind="unrecognized_fields", count=len(unknown)))
+        limits.append(
+            "Check the keys in reported. Only total_sales (or sales), total_returns (or returns), "
+            "net_sales, previous_net, growth_pct and currency are recognized. Keep metadata outside reported."
+        )
+    for metric, key in amounts:
         claim = number(reported.get(key, reported.get(metric)), "reported." + key)
         if key in reported and metric in reported and key != metric:
             if claim != number(reported[metric], "reported." + metric):

@@ -2,7 +2,7 @@
 
 **周报写着增长 40.5%，本周净额也算对了。多出来的增长是哪来的？**
 
-[试三个样例 →](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/?lang=zh) · [English](README.md) · [本地运行](#运行三个样例)
+[在线试一试 →](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/?lang=zh) · [English](README.md) · [本地运行](#运行三个样例)
 
 ![本周净销售额 281，周报把上期写成了 200。两行明细加起来是 250，增幅应为 12.4%。](docs/report-zh.svg)
 
@@ -13,7 +13,7 @@
 选一个 ZIP，解压到独立文件夹。可以单独运行脚本，也能[交给 Agent 使用](#交给-agent-使用)。
 
 **[周报溯源](skills/trace-weekly-report/SKILL.md)** · [下载 ZIP](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/trace-weekly-report.zip)<br>
-按两期明细重算。即使换过行号，只要同一期的原始流水编码重复，脚本就会列出可疑行，暂缓计算增幅。门店范围和统计周期仍需你确认。
+按两期明细重算。即使换过行号，只要同一期的原始流水编码重复，脚本就会列出可疑行，暂缓计算增幅。门店范围和统计周期仍需你确认。[这笔合计能填 92 吗？](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/?lang=zh#amount)
 
 > 把这周的报告和两期明细对一下。哪几行数据会改变标题里的结论？
 
@@ -96,6 +96,20 @@ python3 scripts/trace_report.py examples/mixed-currency.json
 L1 是 80 美元，L2 是 20 欧元。原稿直接相加，写成 100 美元，增长 25%。脚本返回 `review` 和 `currency_mixed`，列出两个行号。币种核清前，合计、上期基数和增幅都留空。
 
 脚本只比较标签，不做换汇。完全没提供币种标签时，仍只验算数字。详见[输入规则](skills/trace-weekly-report/SKILL.md#prepare-the-rows)。
+
+### 这笔合计能填 92 吗？
+
+第一笔是 `80`，第二笔是 `"1__2"`。删掉下划线，合计刚好和周报里的 92 对上了。可门店原始单据上到底写了多少？
+
+在 `skills/trace-weekly-report` 目录运行[这份样例](skills/trace-weekly-report/examples/damaged-amount.json)。
+
+```sh
+python3 scripts/trace_report.py examples/damaged-amount.json
+```
+
+脚本会指出第二行 L2 的 `source_rows[1].sales`，以退出码 2 停止，不输出合计。查到原始金额后再重跑。
+
+从 1.2.0 起，`reported` 里无法识别的字段也会触发 `review`。例如 `growthPercent` 和 `growth_pct` 的单位可能不同，先核对含义再改列名。备注等额外信息请放在 `reported` 外。
 
 ## 交给 Agent 使用
 

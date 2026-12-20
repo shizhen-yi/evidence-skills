@@ -1,0 +1,7 @@
+{
+  "source_rows": [
+    {"row_id": "L1", "sales": 80, "returns": 0},
+    {"row_id": "L2", "sales": "1__2", "returns": 0}
+  ],
+  "reported": {"total_sales": 92, "total_returns": 0, "net_sales": 92}
+}

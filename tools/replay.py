@@ -40,6 +40,14 @@ def check(folder):
         assert mixed[key] is None
     print("Currency labels  L1 and L2 disagree  |  totals and growth withheld")
 
+    damaged = subprocess.run(
+        [sys.executable, "-I", "scripts/trace_report.py", "examples/damaged-amount.json"],
+        cwd=week, capture_output=True, text=True,
+    )
+    assert damaged.returncode == 2 and not damaged.stdout
+    assert "source_rows[1].sales" in damaged.stderr
+    print("Damaged amount   Check L2 sales  |  exit 2, no totals")
+
     talk = folder / "interview-evidence"
     records = json.loads(run(talk, "review", "demo.json"))
     assert [r["status"] for r in records["claims"]] == [

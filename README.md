@@ -2,7 +2,7 @@
 
 **The weekly report says net sales grew 40.5%. The total is right. Where did the extra growth come from?**
 
-[Try three examples →](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/) · [中文说明](README.zh-CN.md) · [Run locally](#run-the-examples)
+[Try the examples →](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/) · [中文说明](README.zh-CN.md) · [Run locally](#run-the-examples)
 
 ![Net sales were 281. The draft used 200 for the prior week. The two rows add up to 250, so growth is 12.4%.](docs/report-en.svg)
 
@@ -13,7 +13,7 @@ Three independent Agent Skills for reviewing work before you send it. Each pairs
 Unzip a single download into its own folder, or [use it with an agent](#use-a-skill-with-an-agent).
 
 **[Trace a weekly report](skills/trace-weekly-report/SKILL.md)** · [Download ZIP](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/trace-weekly-report.zip)<br>
-Recalculate totals from both periods. If the same transaction ID appears twice in one period, the helper lists the affected rows and withholds the rate. Check that the stores and dates are comparable.
+Recalculate totals from both periods. If the same transaction ID appears twice in one period, the helper lists the affected rows and withholds the rate. Check that the stores and dates are comparable. [Would you accept 92?](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/#amount)
 
 > Check this week's draft against both exports. Show me the rows that would change the headline.
 
@@ -79,6 +79,7 @@ After download, the helpers run offline with the standard library. They need no 
 ```text
 Weekly report    Net 281  |  prior 200 -> 250  |  growth 40.5% -> 12.4%
 Currency labels  L1 and L2 disagree  |  totals and growth withheld
+Damaged amount   Check L2 sales  |  exit 2, no totals
 Interview        I made a triage sheet  |  team spotted duplicates sooner  |  no metric
 Draft            Applied #2 only  |  skipped #4  |  original unchanged
 ```
@@ -103,6 +104,20 @@ python3 scripts/trace_report.py examples/mixed-currency.json
 L1 records USD 80. L2 records EUR 20. The draft adds them to USD 100 and claims 25% growth. Look for `review` and `currency_mixed`. Both row IDs appear. Totals, the baseline and growth stay blank until you reconcile the currencies.
 
 The helper compares labels without converting money. With no labels at all, it checks arithmetic only. [See the input rules](skills/trace-weekly-report/SKILL.md#prepare-the-rows).
+
+### Would you accept a total of 92?
+
+The first row says `80`. The second says `"1__2"`. Delete the underscores and the numbers add up to the draft total. What did the store actually sell?
+
+From `skills/trace-weekly-report`, run the [two-row example](skills/trace-weekly-report/examples/damaged-amount.json).
+
+```sh
+python3 scripts/trace_report.py examples/damaged-amount.json
+```
+
+Expect exit code 2. The error points to `source_rows[1].sales` on L2. Check the original record before rerunning. The script leaves the total blank.
+
+In 1.2.0, extra fields inside `reported` also flag the draft for review. For example, `growthPercent` could use a different unit than `growth_pct`. Confirm the mapping and keep metadata outside `reported`.
 
 ## Use a Skill with an agent
 
