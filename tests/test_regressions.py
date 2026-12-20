@@ -175,6 +175,30 @@ class InterviewEvidenceRegressions(unittest.TestCase):
         self.assertEqual(result["claims"][0]["owner"], "unknown")
         self.assertEqual(result["followups"][0]["reason"], "hypothesis")
 
+    def test_uncertainty_can_sit_outside_the_selected_words(self):
+        pairs = [
+            ("I did ship in May.", "ship in May", False),
+            ("I may ship in May.", "ship in May", True),
+            ("I may not ship Friday.", "ship Friday", True),
+            ("I wrote the May report.", "May report", False),
+            ("May 12 was launch day.", "launch day", False),
+            ("I shipped. I may roll back.", "I shipped", False),
+            ("我可能在五月上线。", "五月上线", True),
+            ("预计周五发布。", "周五发布", True),
+            ("我或许周五发布。", "周五发布", True),
+            ("我尽可能缩短了时间。", "缩短了时间", False),
+            ("我列出了所有可能性。", "列出了所有可能性", False),
+            ("我列出了所有可能的方案。", "列出了所有可能的方案", False),
+        ]
+        for answer, excerpt, uncertain in pairs:
+            with self.subTest(answer=answer):
+                item = {"id": "q", "answer": answer, "evidence": [{"kind": "own-work", "text": excerpt}]}
+                result = interview_review.review({"items": [item]})
+                row = result["claims"][0]
+                self.assertEqual(row["status"], "hypothesis" if uncertain else "located")
+                self.assertEqual(row["owner"], "unknown" if uncertain else "individual")
+                self.assertEqual(answer[slice(*row["span"])], excerpt)
+
     def test_empty_evidence_uses_missing_context_prompt(self):
         result = interview_review.review(
             {"items": [{"id": "Q5", "answer": "I helped the team.", "evidence": []}]}

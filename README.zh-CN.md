@@ -37,6 +37,16 @@ python3 scripts/locate.py examples/turns.json examples/quotes.json
 
 六条引语里三条能唯一定位。退出码 1 提醒你还有三条没有定位到唯一出处。Q5 虽然在 T04 里，整句却是 “We did **not** ship the patch.”。Q6 说的是可能的计划。拿到位置后，请回读原话再引用。[输入格式与逐条判断](skills/interview-evidence/SKILL.md#check-the-transcript-separately)
 
+### 同样是“五月上线”，哪句能算成果？
+
+[对照两句访谈原话](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/?lang=zh#may)。一句说“我在五月上线了”，另一句说“我可能在五月上线”。解压面试复盘包后，在 Skill 目录里跑一遍中英文对照。
+
+```sh
+python3 scripts/review.py examples/may.json --lang zh
+```
+
+看 `zh-2` 和 `en-2`。引文位置找到了，归属仍是 `unknown`。下一步该追问实际进度。[脚本怎样识别提示词](skills/interview-evidence/SKILL.md#does-ship-in-may-describe-a-result)
+
 ### 试一条可能改过头的建议
 
 [先在线对照原句](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/?lang=zh#edit)。要在本地检查，解压上面的改稿 ZIP，在含 `SKILL.md` 的目录运行下面最后一行。也可以准备好 Node.js、Git 和 Python 3.9+，在新建的空项目中执行三行。

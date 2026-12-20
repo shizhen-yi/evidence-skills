@@ -13,8 +13,12 @@ OWNERS = {
     "context": "unknown",
     "hypothesis": "unknown",
 }
+# Keep lowercase modal "may" separate from the month "May". A cue invites
+# a follow-up about the whole sentence, even if the excerpt cuts it off.
 CONDITIONAL = re.compile(
-    r"\b(would|could|might|if|plan to)\b|如果|假如|计划|打算|可能会|将会|我会", re.I
+    r"(?i:\b(?:would|could|might|if|plan to)\b)"
+    r"|\bmay\b"
+    r"|如果|假如|计划|打算|(?<!尽)可能(?!性|的)|或许|预计|将会|我会"
 )
 PROMPTS = {
     "duplicate": (

@@ -51,6 +51,13 @@ def check(folder):
     assert [r["owner"] for r in records["claims"]][:2] == ["individual", "team"]
     print("Interview        I made a triage sheet  |  team spotted duplicates sooner  |  no metric")
 
+    pair = json.loads(run(talk, "review", "may.json"))
+    assert [(r["id"], r["status"], r["owner"]) for r in pair["claims"]] == [
+        ("en-1", "located", "individual"), ("en-2", "hypothesis", "unknown"),
+        ("zh-1", "located", "individual"), ("zh-2", "hypothesis", "unknown"),
+    ]
+    print("Interview        ship in May  |  did vs may  |  check the full sentence")
+
     edit = folder / "edit-with-voice"
     sample = "fictional-bilingual-draft.txt"
     src = edit / "examples" / sample

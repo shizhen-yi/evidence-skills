@@ -2,7 +2,7 @@
 name: interview-evidence
 description: Review a candidate's own interview answers against their transcript, distinguish individual work from team results, and ask for missing evidence before polishing an answer. Locate a proposed quotation by speaker and turn before citing it. 面试复盘、访谈引语定位、追问与回答改写。
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Interview evidence
@@ -55,3 +55,15 @@ python3 scripts/review.py examples/demo.json
 Supply `items` with string `id` and `answer`, and an optional `evidence` list of `kind` and `text`. Use an empty text for a missing metric. The helper reports exact matches as zero-based, end-exclusive Unicode spans within the original answer. It marks repeated or missing text and flags some English and Chinese conditionals. The supplied labels and keyword hints still need interpretation. The agent writes the revision.
 
 **示例**　“我做了分诊表，团队更早发现了重复工单。” 可保留这两件事。追问“更早是怎么比较的？” 在拿到证据前，不给个人补上效率提升百分比。
+
+### Does “ship in May” describe a result?
+
+Run this pair in the Skill directory. Both excerpts have the same words.
+
+```sh
+python3 scripts/review.py examples/may.json
+```
+
+In “I **did** ship in May”, the helper locates the excerpt. In “I **may** ship in May”, it flags `hypothesis` and leaves ownership `unknown`. Read the sentence before crediting a result. This cue uses lowercase `may`. Capitalized `May` can be a month or name. Spelling and context can defeat a word check.
+
+**中文**　两条原话都能找到“五月上线”。“我可能在五月上线”仍需追问实际进度。脚本会检查引文所在句中的“可能”“或许”“预计”等提示词。它保留原文位置，遇到这些提示时先把归属记为待核实。用 `--lang zh` 查看中文追问。
