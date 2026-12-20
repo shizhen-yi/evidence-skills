@@ -19,6 +19,45 @@ NUMBER = re.compile(
     rf"(?:[+\-−±]\s*)?(?:\d+(?:[.,]\d+)*|{POINT}\d+)(?:\s*(?:%|‰|per\s*cent\b))?",
     re.I,
 )
+# Recognize explicit labels only. Bare $ and ¥ have no implied country.
+CURRENCIES = {
+    "usd": ("usd", "us$", "美元", "美金", "us dollar", "us dollars"),
+    "eur": ("eur", "欧元", "euro", "euros", "€"),
+    "gbp": ("gbp", "英镑"), "jpy": ("jpy", "日元", "日圆"),
+    "cny": ("cny", "rmb", "人民币"), "hkd": ("hkd", "hk$", "港元", "港币"),
+    "cad": ("cad", "ca$", "c$", "加元"), "aud": ("aud", "au$", "a$", "澳元"),
+    "$": ("dollar", "dollars"),
+}
+LABELS = {alias: code for code, names in CURRENCIES.items() for alias in names}
+for code in ("usd", "cad", "aud", "hkd"):
+    LABELS[code + " $"] = LABELS[code + "$"] = code
+WORDS = "|".join(re.escape(x) for x in sorted(LABELS, key=len, reverse=True))
+# Match only at the edges of the text between consecutive figures.
+PREFIX = re.compile(rf"(?:(?<![a-z0-9_])(?:{WORDS})|[$€£¥]) ?\Z")
+SUFFIX = re.compile(rf"^ ?(?:(?:{WORDS})(?![a-z0-9_])|[$€£¥])")
+
+
+def currency_labels(gaps, numbers):
+    """Keep the position of each label, including unlabelled figures."""
+    labels = [[] for _ in numbers]
+    for i, gap in enumerate(gaps):
+        left = SUFFIX.match(gap) if i > 0 else None
+        right = PREFIX.search(gap) if i < len(numbers) else None
+        if left and right and left.end() > right.start():
+            # One label between two figures. Prefer the attached side.
+            # If equally close, keep both associations for manual review.
+            if gap.startswith(" ") and not gap.endswith(" "):
+                left = None
+            elif gap.endswith(" ") and not gap.startswith(" "):
+                right = None
+        for pos, match in ((i - 1, left), (i, right)):
+            if match and not numbers[pos].endswith(("%", "‰")):
+                name = match.group().strip()
+                labels[pos].append(LABELS.get(name, name))
+    return labels
+
+
+
 # Cues are deliberately limited. Preserve their order relative to numbers.
 # Group a few common equivalents, without collapsing strict vs inclusive bounds.
 CUE_GROUPS = {
@@ -106,26 +145,34 @@ def markers(sentence):
     numbers = [number_key(m) for m in NUMBER.finditer(text)]
     # Replace each figure with the same separator. Keep cues attached to
     # their interval so a hedge moved to the next figure can trigger review.
+    gaps = NUMBER.split(text) if numbers else []
     cues = [
         [m.group() if m.lastgroup == "other" else m.lastgroup for m in CUE.finditer(part)]
-        for part in NUMBER.split(text)
-    ] if numbers else []
-    return numbers, cues
+        for part in gaps
+    ]
+    return numbers, cues, currency_labels(gaps, numbers)
 
 
 WARNINGS = {
     "numbers-changed": "numbers changed, check source",
+    "currency-changed": "currency changed, check each amount against the source",
     "qualifiers-changed": "check qualifiers around numbers",
     "new-claim-word": "check new claim wording",
 }
 
 
 def warning_codes(original, replacement):
-    old, before = markers(original)
-    new, after = markers(replacement)
+    old, before, old_units = markers(original)
+    new, after, new_units = markers(replacement)
     codes = []
     if old != new:
         codes.append("numbers-changed")
+    if len(old) != len(new):
+        # Adding a non-monetary figure need not trigger a second warning.
+        old_units = [unit for unit in old_units if unit]
+        new_units = [unit for unit in new_units if unit]
+    if old_units != new_units:
+        codes.append("currency-changed")
     if before != after and (any(before) or any(after)):
         codes.append("qualifiers-changed")
     if set(CLAIM_WORDS.findall(normalize(replacement))) - set(CLAIM_WORDS.findall(normalize(original))):

@@ -1,0 +1,32 @@
+{
+  "source_sha256": "4cd6c3aba7f9ff9aa7d4d5da34428b8e98f580e4d544f783cb31dd4cd7c6e87e",
+  "sentence_count": 2,
+  "items": [
+    {
+      "id": 1,
+      "start": 0,
+      "end": 18,
+      "original": "订金 40 美元，尾款 90 欧元。",
+      "sha256": "025f08aef8a67d35d0ceab8de632c75f9c1b5a59a100cf96dfc6657a185ad73b",
+      "suggested_action": "verify",
+      "flags": [
+        "number-needs-source"
+      ],
+      "replacement": "订金 40 欧元，尾款 90 美元。",
+      "reason": "虚构练习，逐笔核对币种。"
+    },
+    {
+      "id": 2,
+      "start": 19,
+      "end": 50,
+      "original": "Deposit USD 40, balance EUR 90.",
+      "sha256": "e5f818d685e8f3be123eef2c3206efab4942929e15e4997d845d0219dbe91785",
+      "suggested_action": "verify",
+      "flags": [
+        "number-needs-source"
+      ],
+      "replacement": "Deposit EUR 40, balance USD 90.",
+      "reason": "Fictional edit. Check the currency beside each amount."
+    }
+  ]
+}

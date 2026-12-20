@@ -77,6 +77,16 @@ def check(folder):
         {"id": i, "warnings": ["numbers-changed"]} for i in (1, 2)
     ]
     print("One dot          5% -> .5%  |  review both edits")
+    swap = subprocess.run(
+        [sys.executable, "-I", "scripts/review_edit.py", "examples/currency-swap.txt",
+         "--review", "examples/currency-swap.json", "--preview", "1,2"],
+        cwd=edit, capture_output=True,
+    )
+    assert swap.returncode == 1 and not swap.stderr
+    assert json.loads(swap.stdout)["items"] == [
+        {"id": i, "warnings": ["currency-changed"]} for i in (1, 2)
+    ]
+    print("Currency swap    Same figures, different currencies  |  review both edits")
     sample = "fictional-bilingual-draft.txt"
     src = edit / "examples" / sample
     original = src.read_bytes()

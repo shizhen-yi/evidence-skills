@@ -47,6 +47,18 @@ python3 scripts/review.py examples/may.json --lang zh
 
 看 `zh-2` 和 `en-2`。引文位置找到了，归属仍是 `unknown`。下一步该追问实际进度。[脚本怎样识别提示词](skills/interview-evidence/SKILL.md#does-ship-in-may-describe-a-result)
 
+### 订金和尾款，哪笔用欧元？
+
+[对照两版付款说明](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/?lang=zh#currency)。原稿是**订金 40 美元，尾款 90 欧元**。建议稿写成了**订金 40 欧元，尾款 90 美元**。只看数字和币种清单，两版完全一样。
+
+在解压后的 `edit-with-voice` 目录运行预检。
+
+```sh
+python3 scripts/review_edit.py examples/currency-swap.txt --review examples/currency-swap.json --preview 1,2
+```
+
+两句都会提示 `currency-changed`。脚本按顺序核对每个数字旁边的币种。单独的 `$` 不会被当作美元。请逐笔核对原始账单，再决定是否采纳。[查看支持范围](skills/edit-with-voice/SKILL.md#which-amount-is-in-euros)。
+
 ### 多了一个点，服务费少了九成
 
 [对照两版费率](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/?lang=zh#decimal)。原稿是 `5%`，建议稿是 `.5%`。按虚构的 1,000 美元账单算，服务费从 50 美元变成了 5 美元。在解压后的 `edit-with-voice` 目录运行下面的命令。

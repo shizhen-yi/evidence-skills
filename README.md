@@ -47,6 +47,18 @@ python3 scripts/review.py examples/may.json
 
 Look at `en-2` and `zh-2`. The helper finds the words and flags a possible plan. Ask what shipped before giving credit. [How the cue works](skills/interview-evidence/SKILL.md#does-ship-in-may-describe-a-result)
 
+### Which payment is in euros?
+
+[Check the proposed edit](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/#currency). The source says **Deposit USD 40, balance EUR 90.** The edit says **Deposit EUR 40, balance USD 90.** Checking a list of numbers or a set of currencies misses the swap.
+
+Run the preview from the unzipped `edit-with-voice` folder.
+
+```sh
+python3 scripts/review_edit.py examples/currency-swap.txt --review examples/currency-swap.json --preview 1,2
+```
+
+Both lines flag `currency-changed`. The script compares labels beside each figure. It leaves the invoice check and the decision to you. A bare `$` does not establish USD. [See coverage and limits](skills/edit-with-voice/SKILL.md#which-amount-is-in-euros).
+
 ### One dot, a tenfold difference
 
 [Compare the fee in both drafts](https://shizhen-yi.github.io/shizhen-yi/evidence-skills/#decimal). The original says `5%`. The proposed edit says `.5%`. On a fictional invoice of $1,000, that takes the fee from $50 to $5. Run the preview from the unzipped `edit-with-voice` folder.
